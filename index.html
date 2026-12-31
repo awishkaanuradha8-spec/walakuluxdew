@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>walakulu☁️ (@walakulu☁️) — 8D & Slowed+Reverb Cloud Player</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#08090f',
+            midnight: '#0d101b',
+            nebula: '#14192b',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #08090f;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Atmospheric Glassmorphism */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(19, 24, 42, 0.72), rgba(10, 12, 22, 0.84));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(139, 92, 246, 0.22);
+      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-card-cyan {
+      background: linear-gradient(145deg, rgba(17, 25, 46, 0.75), rgba(9, 13, 24, 0.88));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(56, 189, 248, 0.08);
+    }
+
+    .glow-text {
+      text-shadow: 0 0 24px rgba(139, 92, 246, 0.55), 0 0 48px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      margin-top: -5px;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.75);
+      border: 2px solid #ffffff;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.95);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.75);
+      border: 2px solid #ffffff;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(8, 9, 15, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.6);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.65; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-violet-500/30 selection:text-cyan-200">
+
+  <!-- Ambient Drifting Cloud & Starfield Canvas -->
+  <canvas id="cloudCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Subtle Radial Nebula Glows -->
+  <div class="fixed top-[-15%] left-[-10%] w-[55vw] h-[55vw] rounded-full bg-violet-700/15 blur-[130px] pointer-events-none z-0"></div>
+  <div class="fixed bottom-[-15%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-cyan-600/15 blur-[130px] pointer-events-none z-0"></div>
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Main App Shell -->
+  <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-5">
+
+    <!-- Top Navigation & Streaming Platform Connector Header -->
+    <header class="glass-panel rounded-2xl px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400/20 via-violet-500/25 to-fuchsia-500/20 border border-cyan-400/40 flex items-center justify-center shadow-lg shadow-violet-950/50 animate-float">
+          <span class="text-2xl select-none">☁️</span>
+          <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#08090f]" title="Audio Engine Ready"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-violet-300 bg-clip-text text-transparent glow-text">
+              walakulu☁️
+            </h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-violet-500/15 text-violet-300 border border-violet-400/30">
+              @walakulu☁️
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Spatial 8D • Slowed + Reverb • Cloud Streaming Engine</p>
+        </div>
+      </div>
+
+      <!-- Streaming Platform Connection Bar (Spotify, Apple Music, YouTube Music) -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto justify-start lg:justify-end">
+        <!-- Spotify -->
+        <button onclick="openConnectorModal('spotify')" id="btn-spotify"
+          class="group flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 transition-all">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          <span>Spotify</span>
+          <span id="status-spotify" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        </button>
+
+        <!-- Apple Music -->
+        <button onclick="openConnectorModal('apple')" id="btn-apple"
+          class="group flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 transition-all">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.7-.15 1.85-1.02 2.96 1.07.08 2.17-.53 2.84-1.34z"/></svg>
+          <span>Apple Music</span>
+          <span id="status-apple" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        </button>
+
+        <!-- YouTube Music -->
+        <button onclick="openConnectorModal('ytmusic')" id="btn-ytmusic"
+          class="group flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-300 transition-all">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></svg>
+          <span>YT Music</span>
+          <span id="status-ytmusic" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        </button>
+
+        <!-- Upload Local Audio -->
+        <label class="cursor-pointer flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-500/20 to-violet-500/20 hover:from-cyan-500/30 hover:to-violet-500/30 border border-cyan-400/40 text-cyan-200 transition-all shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span>Upload Audio</span>
+          <input type="file" id="audioFileInput" accept="audio/*" multiple class="hidden" />
+        </label>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN (7 cols): Now Playing Deck, Visualizer, Transport, Streaming Embed, Queue -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- Now Playing & Spectrum Visualizer Card -->
+        <section id="dropZone" class="glass-card-cyan rounded-3xl p-5 sm:p-6 relative overflow-hidden transition-all">
+          <!-- Drag & Drop Overlay -->
+          <div id="dropOverlay" class="hidden absolute inset-0 z-30 bg-[#08090f]/90 backdrop-blur-md border-2 border-dashed border-cyan-400 rounded-3xl flex flex-col items-center justify-center text-center p-6">
+            <span class="text-4xl mb-2">☁️🎵</span>
+            <p class="text-lg font-bold text-cyan-200">Drop MP3, WAV, or FLAC files into walakulu☁️</p>
+            <p class="text-xs text-slate-400 mt-1">Instant real-time 8D Audio & Slowed + Reverb processing</p>
+          </div>
+
+          <!-- Top Badges -->
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span id="sourceBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                ☁️ WALAKULU SYNTH ENGINE
+              </span>
+              <span id="activeDspBadge" class="hidden sm:inline-flex px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-violet-500/15 text-violet-300 border border-violet-400/30">
+                DSP: Normal
+              </span>
+            </div>
+            <span id="audioSampleRate" class="text-[11px] font-mono text-slate-400">48kHz • WebAudio DSP</span>
+          </div>
+
+          <!-- Track Artwork & Info -->
+          <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-5">
+            <!-- Animated Album Art -->
+            <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-2xl shrink-0 overflow-hidden border border-white/15 shadow-2xl group">
+              <div id="artworkBg" class="w-full h-full bg-gradient-to-br from-indigo-600 via-purple-700 to-cyan-600 flex items-center justify-center relative">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.28),transparent_60%)]"></div>
+                <span id="artworkEmoji" class="text-5xl drop-shadow-lg select-none transform group-hover:scale-110 transition-transform duration-500">☁️</span>
+              </div>
+              <!-- Playing Equalizer Bars Overlay -->
+              <div id="playingIndicator" class="hidden absolute bottom-2.5 right-2.5 px-2 py-1 rounded-md bg-black/60 backdrop-blur-sm flex items-end gap-0.5 h-5">
+                <span class="w-1 bg-cyan-400 rounded-full animate-bounce" style="height: 60%; animation-delay: 0s;"></span>
+                <span class="w-1 bg-violet-400 rounded-full animate-bounce" style="height: 100%; animation-delay: 0.15s;"></span>
+                <span class="w-1 bg-cyan-400 rounded-full animate-bounce" style="height: 45%; animation-delay: 0.3s;"></span>
+              </div>
+            </div>
+
+            <!-- Metadata & Real-Time Visualizer -->
+            <div class="flex-1 w-full flex flex-col justify-between text-center sm:text-left min-w-0">
+              <div>
+                <h2 id="trackTitle" class="text-xl sm:text-2xl font-bold text-white truncate">
+                  Midnight Monsoon (Cloud Drift)
+                </h2>
+                <p id="trackArtist" class="text-sm text-cyan-300/90 font-medium mt-0.5 truncate">
+                  walakulu☁️ Ambient Originals
+                </p>
+                <p id="trackSubtitle" class="text-xs text-slate-400 mt-1">
+                  Built-in procedural synth • Try enabling 8D + Slowed + Reverb →
+                </p>
+              </div>
+
+              <!-- Live Spectrum Visualizer Canvas -->
+              <div class="mt-3 w-full h-16 rounded-xl bg-[#07080e]/80 border border-white/5 overflow-hidden relative">
+                <canvas id="visualizerCanvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- External Stream Embed Drawer (Shown when a Spotify / Apple Music / YT Music URL is loaded) -->
+          <div id="externalEmbedContainer" class="hidden mt-4 rounded-2xl overflow-hidden border border-white/10 bg-black/50">
+            <div class="px-3.5 py-2 bg-white/5 flex items-center justify-between text-xs">
+              <span id="embedLabel" class="font-medium text-slate-300">Connected Stream Preview</span>
+              <button onclick="closeExternalEmbed()" class="text-slate-400 hover:text-white px-2 py-0.5 rounded bg-white/5">Close Embed</button>
+            </div>
+            <div id="embedFrameWrapper" class="w-full"></div>
+          </div>
+
+          <!-- Seek Progress Bar -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-1.5">
+              <span id="currentTimeLabel">0:00</span>
+              <span id="effectiveSpeedLabel" class="text-violet-300">1.00x Speed</span>
+              <span id="durationLabel">0:00</span>
+            </div>
+            <input type="range" id="seekSlider" min="0" max="100" value="0" step="0.1" class="w-full" />
+          </div>
+
+          <!-- Transport Controls & Master Volume -->
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Left: Shuffle & Loop -->
+            <div class="flex items-center gap-2">
+              <button id="btnShuffle" onclick="toggleShuffle()" title="Shuffle"
+                class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 border border-white/5 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+              </button>
+              <button id="btnLoop" onclick="toggleLoop()" title="Loop Track"
+                class="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </button>
+            </div>
+
+            <!-- Center: Prev / Play-Pause / Next -->
+            <div class="flex items-center gap-3 sm:gap-4">
+              <button onclick="prevTrack()" title="Previous Track"
+                class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 active:scale-95 transition-all">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+
+              <button id="btnPlayPause" onclick="togglePlayPause()" title="Play / Pause"
+                class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 hover:brightness-110 text-white flex items-center justify-center shadow-lg shadow-violet-600/40 active:scale-95 transition-all">
+                <svg id="iconPlay" class="w-7 h-7 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="iconPause" class="w-7 h-7 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+
+              <button onclick="nextTrack()" title="Next Track"
+                class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 active:scale-95 transition-all">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+
+            <!-- Right: Master Volume -->
+            <div class="flex items-center gap-2 min-w-[120px] sm:min-w-[140px]">
+              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.85" class="w-full" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Playlist & Cloud Queue Card -->
+        <section class="glass-panel rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>☁️ Cloud Queue & Library</span>
+                <span id="queueCount" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white/10 text-slate-300">4</span>
+              </h3>
+              <p class="text-xs text-slate-400">Built-in atmospheric tracks, uploaded local audio & linked streams</p>
+            </div>
+            <button onclick="document.getElementById('audioFileInput').click()"
+              class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-400/25 transition-all">
+              + Add Local Files
+            </button>
+          </div>
+
+          <div id="playlistContainer" class="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1">
+            <!-- Tracks dynamically rendered here -->
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): walakulu Audio Engine (8D Audio, Slowed + Reverb, Bass Boost) -->
+      <aside class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+          <div>
+            <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <span class="text-cyan-400">⚡</span>
+              <span>walakulu Audio Engine</span>
+            </h2>
+            <p class="text-xs text-slate-400">Real-time Web Audio API Spatial DSP Rack</p>
+          </div>
+          <button onclick="applyPreset('normal')" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all">
+            Reset
+          </button>
+        </div>
+
+        <!-- One-Click Signature Presets -->
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+            Signature Mood Presets
+          </label>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="applyPreset('normal')" data-preset="normal"
+              class="preset-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 transition-all">
+              Normal
+            </button>
+            <button onclick="applyPreset('signature')" data-preset="signature"
+              class="preset-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all">
+              ☁️ walakulu (Slowed + Reverb)
+            </button>
+            <button onclick="applyPreset('8d')" data-preset="8d"
+              class="preset-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all">
+              🎧 8D Immersive
+            </button>
+            <button onclick="applyPreset('fullfloat')" data-preset="fullfloat"
+              class="preset-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all">
+              🌌 8D + Slowed + Reverb
+            </button>
+            <button onclick="applyPreset('lofi')" data-preset="lofi"
+              class="preset-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all">
+              🌧️ Midnight Rain Lo-Fi
+            </button>
+          </div>
+        </div>
+
+        <!-- MODULE 1: 8D SPATIAL AUDIO -->
+        <div class="rounded-2xl bg-[#0a0d18]/90 border border-cyan-500/25 p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 font-bold text-xs">
+                8D
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">8D Spatial Orbit</h3>
+                <p class="text-[11px] text-slate-400">Binaural LFO auto-panning & depth</p>
+              </div>
+            </div>
+
+            <!-- Toggle Switch -->
+            <button id="toggle8D" onclick="toggle8DMode()" role="switch" aria-checked="false"
+              class="w-12 h-6 rounded-full bg-slate-700/70 p-0.5 transition-colors duration-200 flex items-center border border-white/10">
+              <span id="toggle8DKnob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-0 transition-transform duration-200"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <!-- Live 360-Degree Head / Orbit Radar -->
+            <div class="relative w-20 h-20 shrink-0 rounded-full bg-[#060810] border border-cyan-400/30 flex items-center justify-center shadow-inner">
+              <canvas id="radar8DCanvas" width="80" height="80" class="w-20 h-20 rounded-full"></canvas>
+            </div>
+
+            <!-- 8D Speed & Depth Sliders -->
+            <div class="flex-1 flex flex-col gap-2.5">
+              <div>
+                <div class="flex justify-between text-[11px] font-mono mb-1">
+                  <span class="text-slate-400">Rotation Speed</span>
+                  <span id="val8DSpeed" class="text-cyan-300">0.18 Hz</span>
+                </div>
+                <input type="range" id="slider8DSpeed" min="0.05" max="0.80" step="0.01" value="0.18" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] font-mono mb-1">
+                  <span class="text-slate-400">Spatial Depth</span>
+                  <span id="val8DDepth" class="text-cyan-300">90%</span>
+                </div>
+                <input type="range" id="slider8DDepth" min="0" max="1" step="0.05" value="0.90" class="w-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 2: SLOWED + REVERB -->
+        <div class="rounded-2xl bg-[#0a0d18]/90 border border-violet-500/25 p-4 flex flex-col gap-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300 text-sm">
+                🌊
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Slowed + Reverb</h3>
+                <p class="text-[11px] text-slate-400">Analog pitch-linked speed & hall convolution</p>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="setPlaybackSpeed(0.82)" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-400/30">
+                Slowed 0.82x
+              </button>
+              <button onclick="setPlaybackSpeed(1.20)" class="px-2 py-1 rounded-lg text-[11px] font-mono bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-400/30">
+                1.20x
+              </button>
+            </div>
+          </div>
+
+          <!-- Playback Speed / Pitch Slider -->
+          <div>
+            <div class="flex justify-between text-[11px] font-mono mb-1">
+              <span class="text-slate-400">Tape Speed & Pitch</span>
+              <span id="valSpeed" class="text-violet-300">1.00x (Normal)</span>
+            </div>
+            <input type="range" id="sliderSpeed" min="0.65" max="1.25" step="0.01" value="1.00" class="w-full" />
+          </div>
+
+          <!-- Reverb Wet/Dry Mix -->
+          <div>
+            <div class="flex justify-between text-[11px] font-mono mb-1">
+              <span class="text-slate-400">Cloud Reverb Mix</span>
+              <span id="valReverb" class="text-violet-300">0%</span>
+            </div>
+            <input type="range" id="sliderReverb" min="0" max="1" step="0.02" value="0" class="w-full" />
+          </div>
+
+          <!-- Reverb Room Size Selector -->
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="text-[11px] font-mono text-slate-400">Acoustic Space:</span>
+            <div class="flex gap-1.5">
+              <button onclick="setReverbRoom('cloud')" data-room="cloud"
+                class="room-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-violet-500/25 text-violet-200 border border-violet-400/40">
+                Cloud Hall
+              </button>
+              <button onclick="setReverbRoom('rain')" data-room="rain"
+                class="room-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-slate-400 border border-white/10">
+                Midnight Rain
+              </button>
+              <button onclick="setReverbRoom('space')" data-room="space"
+                class="room-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-slate-400 border border-white/10">
+                Deep Space
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 3: BASS BOOST & RAIN AMBIENCE -->
+        <div class="rounded-2xl bg-[#0a0d18]/90 border border-indigo-500/25 p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">🔊</span>
+              <h3 class="text-sm font-bold text-white">Sub-Bass & Atmosphere</h3>
+            </div>
+            <!-- Rain Ambience Generator Toggle -->
+            <button id="btnRainToggle" onclick="toggleRainAmbience()"
+              class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all">
+              <span>🌧️</span>
+              <span id="rainToggleLabel">Rain Layer: OFF</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] font-mono mb-1">
+              <span class="text-slate-400">Sub-Bass Boost (85Hz)</span>
+              <span id="valBass" class="text-cyan-300">+0 dB</span>
+            </div>
+            <input type="range" id="sliderBass" min="0" max="16" step="0.5" value="0" class="w-full" />
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- STREAMING PLATFORM CONNECTOR MODAL (Spotify / Apple Music / YouTube Music) -->
+  <div id="connectorModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 relative border border-cyan-400/30 shadow-2xl">
+      <button onclick="closeConnectorModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300">
+        ✕
+      </button>
+
+      <div class="flex items-center gap-3 mb-4">
+        <div id="modalPlatformIcon" class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-emerald-500/20 border border-emerald-400/40">
+          🎵
+        </div>
+        <div>
+          <h3 id="modalPlatformTitle" class="text-lg font-bold text-white">Connect Spotify</h3>
+          <p id="modalPlatformSubtitle" class="text-xs text-slate-400">Link playlist or track URL to walakulu☁️</p>
+        </div>
+      </div>
+
+      <!-- Honest Browser API Notice -->
+      <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 p-3 mb-4 text-xs text-amber-200/90 leading-relaxed">
+        <strong>DSP Note:</strong> Due to browser DRM rules on external streaming iframes, embedded tracks play via official platform players, while <strong>Local Uploaded Files</strong> and <strong>walakulu☁️ Tracks</strong> run through the full real-time 8D & Slowed + Reverb Web Audio engine.
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Paste Track or Playlist URL</label>
+          <input type="text" id="streamUrlInput" placeholder="https://open.spotify.com/track/..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#07080e] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="fillSampleStreamUrl()" class="px-3 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-cyan-300 border border-white/10">
+            Use Sample Link
+          </button>
+          <button onclick="connectStreamingPlatform()" class="flex-1 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-violet-600 hover:brightness-110 text-white shadow-lg">
+            Link & Load into Queue
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Element for Local File Playback -->
+  <audio id="htmlAudioElement" crossorigin="anonymous"></audio>
+
+  <script>
+    /**
+     * ============================================================================
+     * walakulu☁️ (@walakulu☁️) — Real-Time Spatial 8D & Slowed+Reverb Audio Engine
+     * ============================================================================
+     */
+
+    // --- 1. Application State ---
+    const state = {
+      isPlaying: false,
+      currentTrackIndex: 0,
+      shuffle: false,
+      loop: true,
+      volume: 0.85,
+      playbackRate: 1.0,
+      // 8D Audio State
+      is8DEnabled: false,
+      speed8D: 0.18, // Hz
+      depth8D: 0.90, // 0 to 1
+      panPhase: 0,
+      // Reverb & EQ State
+      reverbMix: 0.0,
+      reverbRoom: 'cloud',
+      bassGain: 0,
+      rainEnabled: false,
+      // Connected Streaming Services
+      connectedServices: {
+        spotify: false,
+        apple: false,
+        ytmusic: false
+      },
+      activeModalPlatform: 'spotify'
+    };
+
+    // Built-in procedural synth tracks (guaranteed 100% playable offline/online with zero broken links)
+    const playlist = [
+      {
+        id: 'synth-1',
+        title: 'Midnight Monsoon (Cloud Drift)',
+        artist: 'walakulu☁️ Ambient Originals',
+        source: 'synth',
+        duration: 180,
+        emoji: '☁️',
+        gradient: 'from-indigo-600 via-purple-700 to-cyan-600',
+        chords: [
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [130.81, 196.00, 246.94, 293.66], // Cmaj9
+          [164.81, 196.00, 246.94, 293.66]  // Em7
+        ],
+        tempoBpm: 74
+      },
+      {
+        id: 'synth-2',
+        title: 'Sigiriya Mist at 3AM',
+        artist: 'walakulu☁️ Chill Synth',
+        source: 'synth',
+        duration: 210,
+        emoji: '🌌',
+        gradient: 'from-cyan-600 via-blue-800 to-violet-800',
+        chords: [
+          [196.00, 246.94, 293.66, 369.99], // Gmaj7
+          [164.81, 196.00, 246.94, 329.63], // Em9
+          [146.83, 220.00, 261.63, 329.63], // Dm9
+          [196.00, 246.94, 329.66, 392.00]  // G6
+        ],
+        tempoBpm: 68
+      },
+      {
+        id: 'synth-3',
+        title: 'Velvet Raindrops (8D Test)',
+        artist: 'walakulu☁️ Spatial Lab',
+        source: 'synth',
+        duration: 195,
+        emoji: '🌧️',
+        gradient: 'from-fuchsia-700 via-purple-900 to-slate-900',
+        chords: [
+          [174.61, 207.65, 261.63, 311.13], // Fm7
+          [138.59, 207.65, 261.63, 311.13], // Dbmaj7
+          [207.65, 261.63, 311.13, 392.00], // Abmaj7
+          [155.56, 196.00, 233.08, 293.66]  // Eb6
+        ],
+        tempoBpm: 72
+      },
+      {
+        id: 'synth-4',
+        title: 'Neon Horizon Slowed',
+        artist: 'walakulu☁️ Night Drive',
+        source: 'synth',
+        duration: 200,
+        emoji: '✨',
+        gradient: 'from-violet-600 via-indigo-900 to-emerald-800',
+        chords: [
+          [146.83, 174.61, 220.00, 261.63], // Dm7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [196.00, 246.94, 293.66, 349.23], // G7
+          [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+        ],
+        tempoBpm: 78
+      }
+    ];
+
+    // --- 2. Web Audio API Graph Nodes ---
+    let audioCtx = null;
+    let mediaElementSource = null;
+    let masterGain = null;
+    let bassFilter = null;
+    let dryGain = null;
+    let wetGain = null;
+    let convolverNode = null;
+    let pannerNode = null;
+    let spatialLowpass = null;
+    let analyserNode = null;
+
+    // Built-in Synth Engine Nodes
+    let synthMasterGain = null;
+    let synthInterval = null;
+    let synthChordStep = 0;
+    let synthElapsed = 0;
+    let synthClockInterval = null;
+
+    // Rain Ambience Generator Nodes
+    let rainGain = null;
+    let rainSource = null;
+
+    const htmlAudio = document.getElementById('htmlAudioElement');
+    htmlAudio.preservesPitch = false;
+    htmlAudio.mozPreservesPitch = false;
+    htmlAudio.webkitPreservesPitch = false;
+
+    /**
+     * Initializes the Web Audio API DSP graph on first user gesture
+     */
+    function initAudioEngine() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      document.getElementById('audioSampleRate').textContent =
+        `${(audioCtx.sampleRate / 1000).toFixed(1)}kHz • WebAudio DSP`;
+
+      // Create DSP Nodes
+      bassFilter = audioCtx.createBiquadFilter();
+      bassFilter.type = 'lowshelf';
+      bassFilter.frequency.value = 85;
+      bassFilter.gain.value = state.bassGain;
+
+      // Subtle spatial warmth filter modulated during 8D rotation
+      spatialLowpass = audioCtx.createBiquadFilter();
+      spatialLowpass.type = 'lowpass';
+      spatialLowpass.frequency.value = 18000;
+
+      // Reverb (Dry / Wet parallel routing)
+      dryGain = audioCtx.createGain();
+      wetGain = audioCtx.createGain();
+      convolverNode = audioCtx.createConvolver();
+      convolverNode.buffer = createImpulseResponse(state.reverbRoom);
+
+      dryGain.gain.value = 1.0;
+      wetGain.gain.value = state.reverbMix;
+
+      // 8D Stereo Panner
+      pannerNode = audioCtx.createStereoPanner();
+      pannerNode.pan.value = 0;
+
+      // Master Gain & Analyser
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = state.volume;
+
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 256;
+      analyserNode.smoothingTimeConstant = 0.82;
+
+      // Connect HTML5 Audio Element Source
+      mediaElementSource = audioCtx.createMediaElementSource(htmlAudio);
+      mediaElementSource.connect(bassFilter);
+
+      // Synth Bus Gain
+      synthMasterGain = audioCtx.createGain();
+      synthMasterGain.gain.value = 0.38;
+      synthMasterGain.connect(bassFilter);
+
+      // Route: bassFilter -> spatialLowpass -> (dryGain + convolver->wetGain) -> pannerNode -> masterGain -> analyser -> destination
+      bassFilter.connect(spatialLowpass);
+
+      spatialLowpass.connect(dryGain);
+      spatialLowpass.connect(convolverNode);
+      convolverNode.connect(wetGain);
+
+      dryGain.connect(pannerNode);
+      wetGain.connect(pannerNode);
+
+      pannerNode.connect(masterGain);
+      masterGain.connect(analyserNode);
+      analyserNode.connect(audioCtx.destination);
+    }
+
+    /**
+     * Generates a synthetic stereo Impulse Response buffer for realistic Cloud / Rain / Space Reverb
+     */
+    function createImpulseResponse(roomType) {
+      const sampleRate = audioCtx.sampleRate;
+      let duration = 3.2;
+      let decay = 2.6;
+
+      if (roomType === 'rain') {
+        duration = 2.2;
+        decay = 3.4;
+      } else if (roomType === 'space') {
+        duration = 5.0;
+        decay = 1.7;
+      }
+
+      const length = Math.floor(sampleRate * duration);
+      const impulse = audioCtx.createBuffer(2, length, sampleRate);
+
+      for (let channel = 0; channel < 2; channel++) {
+        const channelData = impulse.getChannelData(channel);
+        for (let i = 0; i < length; i++) {
+          const t = i / length;
+          // Smooth exponential decay with stereo decorrelation
+          const env = Math.pow(1 - t, decay);
+          channelData[i] = (Math.random() * 2 - 1) * env;
+        }
+      }
+      return impulse;
+    }
+
+    /**
+     * Procedural Ambient Rain / Vinyl Crackles Generator
+     */
+    function toggleRainAmbience() {
+      initAudioEngine();
+      state.rainEnabled = !state.rainEnabled;
+
+      const btn = document.getElementById('btnRainToggle');
+      const label = document.getElementById('rainToggleLabel');
+
+      if (state.rainEnabled) {
+        btn.classList.remove('bg-white/5', 'text-slate-300', 'border-white/10');
+        btn.classList.add('bg-cyan-500/20', 'text-cyan-200', 'border-cyan-400/40');
+        label.textContent = 'Rain Layer: ON';
+
+        // Create pink/brown filtered noise buffer
+        const bufferSize = audioCtx.sampleRate * 4;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.04 * white)) / 1.04;
+          lastOut = output[i];
+          output[i] *= 1.8;
+          // Occasional soft raindrop tick
+          if (Math.random() < 0.0008) {
+            output[i] += (Math.random() * 2 - 1) * 0.25;
+          }
+        }
+
+        rainSource = audioCtx.createBufferSource();
+        rainSource.buffer = noiseBuffer;
+        rainSource.loop = true;
+
+        const rainFilter = audioCtx.createBiquadFilter();
+        rainFilter.type = 'bandpass';
+        rainFilter.frequency.value = 1100;
+        rainFilter.Q.value = 0.6;
+
+        rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0.14;
+
+        rainSource.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(masterGain);
+        rainSource.start();
+        showToast('🌧️ Midnight Rain ambience layered into output');
+      } else {
+        btn.classList.add('bg-white/5', 'text-slate-300', 'border-white/10');
+        btn.classList.remove('bg-cyan-500/20', 'text-cyan-200', 'border-cyan-400/40');
+        label.textContent = 'Rain Layer: OFF';
+        if (rainSource) {
+          try { rainSource.stop(); } catch (e) {}
+          rainSource.disconnect();
+          rainSource = null;
+        }
+      }
+    }
+
+    // --- 3. Built-In Procedural Ambient Synth Engine ---
+    function startSynthPlayback(track) {
+      stopSynthPlayback();
+      initAudioEngine();
+
+      const playChordStep = () => {
+        if (!state.isPlaying) return;
+        const chord = track.chords[synthChordStep % track.chords.length];
+        synthChordStep++;
+
+        const now = audioCtx.currentTime;
+        // Adjust chord duration dynamically by playbackRate so Slowed mode slows the synth too!
+        const rate = state.playbackRate;
+        const stepSec = (60 / track.tempoBpm) * 4 / rate;
+
+        chord.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const subOsc = audioCtx.createOscillator();
+          const noteGain = audioCtx.createGain();
+          const warmFilter = audioCtx.createBiquadFilter();
+
+          // Apply authentic pitch shift when slowed/sped up
+          const shiftedFreq = freq * rate;
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(shiftedFreq, now);
+
+          // Gentle analog detune chorus
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(shiftedFreq * 1.004, now);
+
+          warmFilter.type = 'lowpass';
+          warmFilter.frequency.setValueAtTime(950 * rate, now);
+
+          noteGain.gain.setValueAtTime(0.0001, now);
+          noteGain.gain.linearRampToValueAtTime(0.14 / chord.length, now + stepSec * 0.25);
+          noteGain.gain.exponentialRampToValueAtTime(0.0008, now + stepSec * 1.15);
+
+          osc.connect(warmFilter);
+          subOsc.connect(warmFilter);
+          warmFilter.connect(noteGain);
+          noteGain.connect(synthMasterGain);
+
+          osc.start(now);
+          subOsc.start(now);
+          osc.stop(now + stepSec * 1.2);
+          subOsc.stop(now + stepSec * 1.2);
+        });
+      };
+
+      playChordStep();
+      const baseMs = (60 / track.tempoBpm) * 4 * 1000;
+      synthInterval = setInterval(() => {
+        if (state.isPlaying) playChordStep();
+      }, baseMs / state.playbackRate);
+
+      synthClockInterval = setInterval(() => {
+        if (!state.isPlaying) return;
+        synthElapsed += 0.25 * state.playbackRate;
+        if (synthElapsed >= track.duration) {
+          if (state.loop) {
+            synthElapsed = 0;
+          } else {
+            nextTrack();
+          }
+        }
+        updateProgressUI(synthElapsed, track.duration);
+      }, 250);
+    }
+
+    function stopSynthPlayback() {
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+      }
+      if (synthClockInterval) {
+        clearInterval(synthClockInterval);
+        synthClockInterval = null;
+      }
+    }
+
+    // --- 4. Track Loading & Transport Controls ---
+    function loadTrack(index, autoPlay = true) {
+      if (index < 0) index = playlist.length - 1;
+      if (index >= playlist.length) index = 0;
+      state.currentTrackIndex = index;
+
+      const track = playlist[index];
+      stopSynthPlayback();
+      htmlAudio.pause();
+
+      // Update UI Metadata
+      document.getElementById('trackTitle').textContent = track.title;
+      document.getElementById('trackArtist').textContent = track.artist;
+      document.getElementById('artworkEmoji').textContent = track.emoji;
+
+      const artBg = document.getElementById('artworkBg');
+      artBg.className = `w-full h-full bg-gradient-to-br ${track.gradient} flex items-center justify-center relative`;
+
+      const badge = document.getElementById('sourceBadge');
+      const subtitle = document.getElementById('trackSubtitle');
+
+      if (track.source === 'synth') {
+        badge.textContent = '☁️ WALAKULU SYNTH ENGINE';
+        subtitle.textContent = 'Real-time generative synth • Full 8D & Slowed+Reverb DSP active';
+        synthElapsed = 0;
+        synthChordStep = 0;
+        updateProgressUI(0, track.duration);
+        closeExternalEmbed();
+      } else if (track.source === 'local') {
+        badge.textContent = '🎵 LOCAL AUDIO FILE';
+        subtitle.textContent = 'Lossless browser WebAudio routing • Full 8D & Slowed+Reverb active';
+        htmlAudio.src = track.url;
+        htmlAudio.playbackRate = state.playbackRate;
+        closeExternalEmbed();
+      } else if (track.source === 'stream') {
+        badge.textContent = `🔗 ${track.platformName.toUpperCase()} STREAM`;
+        subtitle.textContent = 'Connected via external platform embed player';
+        openExternalEmbed(track);
+      }
+
+      renderPlaylist();
+
+      if (autoPlay) {
+        playTrack();
+      } else {
+        state.isPlaying = false;
+        updatePlayPauseIcon();
+      }
+    }
+
+    function playTrack() {
+      initAudioEngine();
+      const track = playlist[state.currentTrackIndex];
+      state.isPlaying = true;
+      updatePlayPauseIcon();
+
+      if (track.source === 'synth') {
+        startSynthPlayback(track);
+      } else if (track.source === 'local') {
+        htmlAudio.playbackRate = state.playbackRate;
+        htmlAudio.play().catch(() => {
+          state.isPlaying = false;
+          updatePlayPauseIcon();
+        });
+      }
+    }
+
+    function pauseTrack() {
+      state.isPlaying = false;
+      updatePlayPauseIcon();
+      stopSynthPlayback();
+      htmlAudio.pause();
+    }
+
+    function togglePlayPause() {
+      if (state.isPlaying) {
+        pauseTrack();
+      } else {
+        playTrack();
+      }
+    }
+
+    function prevTrack() {
+      loadTrack(state.currentTrackIndex - 1, true);
+    }
+
+    function nextTrack() {
+      if (state.shuffle && playlist.length > 1) {
+        let nextIdx;
+        do {
+          nextIdx = Math.floor(Math.random() * playlist.length);
+        } while (nextIdx === state.currentTrackIndex);
+        loadTrack(nextIdx, true);
+      } else {
+        loadTrack(state.currentTrackIndex + 1, true);
+      }
+    }
+
+    function toggleShuffle() {
+      state.shuffle = !state.shuffle;
+      const btn = document.getElementById('btnShuffle');
+      if (state.shuffle) {
+        btn.classList.add('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-400/30');
+        btn.classList.remove('bg-white/5', 'text-slate-400', 'border-white/5');
+      } else {
+        btn.classList.remove('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-400/30');
+        btn.classList.add('bg-white/5', 'text-slate-400', 'border-white/5');
+      }
+    }
+
+    function toggleLoop() {
+      state.loop = !state.loop;
+      htmlAudio.loop = state.loop;
+      const btn = document.getElementById('btnLoop');
+      if (state.loop) {
+        btn.classList.add('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-400/30');
+        btn.classList.remove('bg-white/5', 'text-slate-400', 'border-white/5');
+      } else {
+        btn.classList.remove('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-400/30');
+        btn.classList.add('bg-white/5', 'text-slate-400', 'border-white/5');
+      }
+    }
+
+    function updatePlayPauseIcon() {
+      const iconPlay = document.getElementById('iconPlay');
+      const iconPause = document.getElementById('iconPause');
+      const indicator = document.getElementById('playingIndicator');
+
+      if (state.isPlaying) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        indicator.classList.remove('hidden');
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        indicator.classList.add('hidden');
+      }
+    }
+
+    // HTML5 Audio Events
+    htmlAudio.addEventListener('timeupdate', () => {
+      if (playlist[state.currentTrackIndex]?.source === 'local') {
+        updateProgressUI(htmlAudio.currentTime, htmlAudio.duration || 0);
+      }
+    });
+
+    htmlAudio.addEventListener('ended', () => {
+      if (!state.loop) nextTrack();
+    });
+
+    document.getElementById('seekSlider').addEventListener('input', (e) => {
+      const pct = parseFloat(e.target.value) / 100;
+      const track = playlist[state.currentTrackIndex];
+      if (track.source === 'local' && htmlAudio.duration) {
+        htmlAudio.currentTime = pct * htmlAudio.duration;
+      } else if (track.source === 'synth') {
+        synthElapsed = pct * track.duration;
+        updateProgressUI(synthElapsed, track.duration);
+      }
+    });
+
+    document.getElementById('volumeSlider').addEventListener('input', (e) => {
+      state.volume = parseFloat(e.target.value);
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(state.volume, audioCtx.currentTime, 0.02);
+      }
+    });
+
+    function updateProgressUI(current, total) {
+      document.getElementById('currentTimeLabel').textContent = formatTime(current);
+      document.getElementById('durationLabel').textContent = formatTime(total);
+      const pct = total > 0 ? (current / total) * 100 : 0;
+      document.getElementById('seekSlider').value = pct;
+    }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // --- 5. Real-Time DSP Controls (8D, Slowed+Reverb, Bass, Presets) ---
+    function toggle8DMode(forceState = null) {
+      initAudioEngine();
+      state.is8DEnabled = forceState !== null ? forceState : !state.is8DEnabled;
+
+      const btn = document.getElementById('toggle8D');
+      const knob = document.getElementById('toggle8DKnob');
+
+      if (state.is8DEnabled) {
+        btn.classList.remove('bg-slate-700/70');
+        btn.classList.add('bg-gradient-to-r', 'from-cyan-500', 'to-violet-500');
+        knob.classList.add('translate-x-6');
+      } else {
+        btn.classList.add('bg-slate-700/70');
+        btn.classList.remove('bg-gradient-to-r', 'from-cyan-500', 'to-violet-500');
+        knob.classList.remove('translate-x-6');
+        if (pannerNode && audioCtx) {
+          pannerNode.pan.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+        }
+        if (spatialLowpass && audioCtx) {
+          spatialLowpass.frequency.setTargetAtTime(18000, audioCtx.currentTime, 0.08);
+        }
+      }
+      updateDspStatusBadge();
+    }
+
+    document.getElementById('slider8DSpeed').addEventListener('input', (e) => {
+      state.speed8D = parseFloat(e.target.value);
+      document.getElementById('val8DSpeed').textContent = `${state.speed8D.toFixed(2)} Hz`;
+    });
+
+    document.getElementById('slider8DDepth').addEventListener('input', (e) => {
+      state.depth8D = parseFloat(e.target.value);
+      document.getElementById('val8DDepth').textContent = `${Math.round(state.depth8D * 100)}%`;
+    });
+
+    function setPlaybackSpeed(rate) {
+      state.playbackRate = rate;
+      document.getElementById('sliderSpeed').value = rate;
+
+      let tag = 'Normal';
+      if (rate < 0.95) tag = 'Slowed';
+      else if (rate > 1.05) tag = 'Sped Up';
+
+      document.getElementById('valSpeed').textContent = `${rate.toFixed(2)}x (${tag})`;
+      document.getElementById('effectiveSpeedLabel').textContent = `${rate.toFixed(2)}x Speed`;
+
+      htmlAudio.preservesPitch = false;
+      htmlAudio.playbackRate = rate;
+
+      // Restart synth timing at new speed if synth is playing
+      const currentTrack = playlist[state.currentTrackIndex];
+      if (state.isPlaying && currentTrack?.source === 'synth') {
+        startSynthPlayback(currentTrack);
+      }
+      updateDspStatusBadge();
+    }
+
+    document.getElementById('sliderSpeed').addEventListener('input', (e) => {
+      setPlaybackSpeed(parseFloat(e.target.value));
+    });
+
+    function setReverbMix(mix) {
+      initAudioEngine();
+      state.reverbMix = mix;
+      document.getElementById('sliderReverb').value = mix;
+      document.getElementById('valReverb').textContent = `${Math.round(mix * 100)}%`;
+
+      if (wetGain && dryGain && audioCtx) {
+        wetGain.gain.setTargetAtTime(mix * 1.15, audioCtx.currentTime, 0.04);
+        dryGain.gain.setTargetAtTime(1 - mix * 0.35, audioCtx.currentTime, 0.04);
+      }
+      updateDspStatusBadge();
+    }
+
+    document.getElementById('sliderReverb').addEventListener('input', (e) => {
+      setReverbMix(parseFloat(e.target.value));
+    });
+
+    function setReverbRoom(room) {
+      initAudioEngine();
+      state.reverbRoom = room;
+      if (convolverNode) {
+        convolverNode.buffer = createImpulseResponse(room);
+      }
+      document.querySelectorAll('.room-btn').forEach(btn => {
+        if (btn.dataset.room === room) {
+          btn.className = 'room-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-violet-500/25 text-violet-200 border border-violet-400/40';
+        } else {
+          btn.className = 'room-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-slate-400 border border-white/10';
+        }
+      });
+    }
+
+    function setBassBoost(db) {
+      initAudioEngine();
+      state.bassGain = db;
+      document.getElementById('sliderBass').value = db;
+      document.getElementById('valBass').textContent = `+${db} dB`;
+      if (bassFilter && audioCtx) {
+        bassFilter.gain.setTargetAtTime(db, audioCtx.currentTime, 0.04);
+      }
+    }
+
+    document.getElementById('sliderBass').addEventListener('input', (e) => {
+      setBassBoost(parseFloat(e.target.value));
+    });
+
+    function applyPreset(presetName) {
+      initAudioEngine();
+
+      document.querySelectorAll('.preset-chip').forEach(chip => {
+        if (chip.dataset.preset === presetName) {
+          chip.className = 'preset-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 transition-all';
+        } else {
+          chip.className = 'preset-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all';
+        }
+      });
+
+      if (presetName === 'normal') {
+        toggle8DMode(false);
+        setPlaybackSpeed(1.0);
+        setReverbMix(0);
+        setBassBoost(0);
+      } else if (presetName === 'signature') {
+        toggle8DMode(false);
+        setPlaybackSpeed(0.83);
+        setReverbRoom('cloud');
+        setReverbMix(0.55);
+        setBassBoost(4);
+        showToast('☁️ Applied walakulu Signature (Slowed + Cloud Reverb)');
+      } else if (presetName === '8d') {
+        toggle8DMode(true);
+        state.speed8D = 0.20;
+        state.depth8D = 0.95;
+        document.getElementById('slider8DSpeed').value = 0.20;
+        document.getElementById('val8DSpeed').textContent = '0.20 Hz';
+        document.getElementById('slider8DDepth').value = 0.95;
+        document.getElementById('val8DDepth').textContent = '95%';
+        setPlaybackSpeed(1.0);
+        setReverbMix(0.25);
+        setBassBoost(3);
+        showToast('🎧 Applied 8D Spatial Orbit (Put on headphones!)');
+      } else if (presetName === 'fullfloat') {
+        toggle8DMode(true);
+        state.speed8D = 0.16;
+        state.depth8D = 0.92;
+        document.getElementById('slider8DSpeed').value = 0.16;
+        document.getElementById('val8DSpeed').textContent = '0.16 Hz';
+        document.getElementById('slider8DDepth').value = 0.92;
+        document.getElementById('val8DDepth').textContent = '92%';
+        setPlaybackSpeed(0.82);
+        setReverbRoom('space');
+        setReverbMix(0.65);
+        setBassBoost(5.5);
+        showToast('🌌 Full Float Mode: 8D + Slowed + Deep Space Reverb');
+      } else if (presetName === 'lofi') {
+        toggle8DMode(false);
+        setPlaybackSpeed(0.86);
+        setReverbRoom('rain');
+        setReverbMix(0.45);
+        setBassBoost(6);
+        if (!state.rainEnabled) toggleRainAmbience();
+        showToast('🌧️ Midnight Rain Lo-Fi activated');
+      }
+      updateDspStatusBadge();
+    }
+
+    function updateDspStatusBadge() {
+      const parts = [];
+      if (state.is8DEnabled) parts.push('8D');
+      if (state.playbackRate < 0.96) parts.push('Slowed');
+      if (state.playbackRate > 1.04) parts.push('Sped');
+      if (state.reverbMix > 0.05) parts.push('Reverb');
+      if (state.bassGain > 1) parts.push('Bass+');
+
+      document.getElementById('activeDspBadge').textContent =
+        parts.length > 0 ? `DSP: ${parts.join(' • ')}` : 'DSP: Normal';
+    }
+
+    // --- 6. Local Audio Upload & Drag-and-Drop ---
+    function handleUploadedFiles(files) {
+      if (!files || files.length === 0) return;
+      let addedCount = 0;
+
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('audio/')) return;
+        const objectUrl = URL.createObjectURL(file);
+        const cleanName = file.name.replace(/\.[^/.]+$/, '');
+
+        playlist.unshift({
+          id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title: cleanName,
+          artist: 'Local Device Audio • walakulu DSP',
+          source: 'local',
+          url: objectUrl,
+          duration: 0,
+          emoji: '💿',
+          gradient: 'from-cyan-500 via-violet-600 to-fuchsia-700'
+        });
+        addedCount++;
+      });
+
+      if (addedCount > 0) {
+        renderPlaylist();
+        loadTrack(0, true);
+        showToast(`✅ Loaded ${addedCount} audio file(s) into walakulu☁️`);
+      }
+    }
+
+    document.getElementById('audioFileInput').addEventListener('change', (e) => {
+      handleUploadedFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    const dropZone = document.getElementById('dropZone');
+    const dropOverlay = document.getElementById('dropOverlay');
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropOverlay.classList.remove('hidden');
+    });
+
+    dropZone.addEventListener('dragleave', (e) => {
+      if (!dropZone.contains(e.relatedTarget)) {
+        dropOverlay.classList.add('hidden');
+      }
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropOverlay.classList.add('hidden');
+      handleUploadedFiles(e.dataTransfer.files);
+    });
+
+    // --- 7. Streaming Platform Connectors (Spotify, Apple Music, YouTube Music) ---
+    const platformMeta = {
+      spotify: {
+        name: 'Spotify',
+        emoji: '🟢',
+        placeholder: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
+        sampleUrl: 'https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO',
+        sampleTitle: 'Peaceful Piano & Cloud Drift (Spotify)',
+        gradient: 'from-emerald-600 via-teal-800 to-slate-900'
+      },
+      apple: {
+        name: 'Apple Music',
+        emoji: '🍎',
+        placeholder: 'https://music.apple.com/us/album/...',
+        sampleUrl: 'https://embed.music.apple.com/us/playlist/pure-ambient/pl.647024461d7247a189b527b0f642c2a3',
+        sampleTitle: 'Pure Ambient Cloud Spatial (Apple Music)',
+        gradient: 'from-rose-600 via-pink-800 to-slate-900'
+      },
+      ytmusic: {
+        name: 'YouTube Music',
+        emoji: '▶️',
+        placeholder: 'https://music.youtube.com/watch?v=jfKfPfyJRdk',
+        sampleUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
+        sampleTitle: 'lofi hip hop radio - beats to relax/study (YT Music)',
+        gradient: 'from-red-600 via-rose-900 to-slate-950'
+      }
+    };
+
+    function openConnectorModal(platform) {
+      state.activeModalPlatform = platform;
+      const info = platformMeta[platform];
+      document.getElementById('modalPlatformIcon').textContent = info.emoji;
+      document.getElementById('modalPlatformTitle').textContent = `Connect ${info.name}`;
+      document.getElementById('modalPlatformSubtitle').textContent = `Link ${info.name} track or playlist URL into walakulu☁️`;
+      document.getElementById('streamUrlInput').placeholder = info.placeholder;
+      document.getElementById('streamUrlInput').value = '';
+      document.getElementById('connectorModal').classList.remove('hidden');
+    }
+
+    function closeConnectorModal() {
+      document.getElementById('connectorModal').classList.add('hidden');
+    }
+
+    function fillSampleStreamUrl() {
+      const info = platformMeta[state.activeModalPlatform];
+      document.getElementById('streamUrlInput').value = info.sampleUrl;
+    }
+
+    function connectStreamingPlatform() {
+      const platform = state.activeModalPlatform;
+      const info = platformMeta[platform];
+      const rawUrl = document.getElementById('streamUrlInput').value.trim() || info.sampleUrl;
+
+      // Mark platform connected in header badge
+      state.connectedServices[platform] = true;
+      const dot = document.getElementById(`status-${platform}`);
+      dot.classList.remove('bg-slate-500');
+      dot.classList.add('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+
+      const embedUrl = buildEmbedUrl(platform, rawUrl);
+
+      playlist.unshift({
+        id: 'stream-' + Date.now(),
+        title: rawUrl === info.sampleUrl ? info.sampleTitle : `${info.name} Linked Stream`,
+        artist: `${info.name} • Connected to @walakulu☁️`,
+        source: 'stream',
+        platformName: info.name,
+        embedUrl: embedUrl,
+        duration: 0,
+        emoji: info.emoji,
+        gradient: info.gradient
+      });
+
+      closeConnectorModal();
+      renderPlaylist();
+      loadTrack(0, false);
+      showToast(`🔗 ${info.name} connected & added to walakulu☁️ queue!`);
+    }
+
+    function buildEmbedUrl(platform, url) {
+      if (platform === 'spotify') {
+        // Convert open.spotify.com/track/ID to open.spotify.com/embed/track/ID
+        return url.replace('open.spotify.com/', 'open.spotify.com/embed/');
+      }
+      if (platform === 'apple') {
+        return url.replace('music.apple.com/', 'embed.music.apple.com/');
+      }
+      if (platform === 'ytmusic') {
+        const match = url.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        const videoId = match ? match[1] : 'jfKfPfyJRdk';
+        return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      }
+      return url;
+    }
+
+    function openExternalEmbed(track) {
+      const container = document.getElementById('externalEmbedContainer');
+      const wrapper = document.getElementById('embedFrameWrapper');
+      document.getElementById('embedLabel').textContent = `${track.platformName} Player — ${track.title}`;
+
+      wrapper.innerHTML = `<iframe src="${track.embedUrl}" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+      container.classList.remove('hidden');
+    }
+
+    function closeExternalEmbed() {
+      const container = document.getElementById('externalEmbedContainer');
+      document.getElementById('embedFrameWrapper').innerHTML = '';
+      container.classList.add('hidden');
+    }
+
+    // --- 8. Render Playlist Queue ---
+    function renderPlaylist() {
+      const container = document.getElementById('playlistContainer');
+      document.getElementById('queueCount').textContent = playlist.length;
+
+      container.innerHTML = playlist.map((item, idx) => {
+        const isActive = idx === state.currentTrackIndex;
+        return `
+          <div onclick="loadTrack(${idx}, true)"
+            class="group flex items-center justify-between gap-3 p-2.5 rounded-2xl cursor-pointer transition-all border ${
+              isActive
+                ? 'bg-gradient-to-r from-cyan-500/15 via-violet-500/15 to-transparent border-cyan-400/40'
+                : 'bg-white/[0.02] hover:bg-white/[0.06] border-white/5'
+            }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${item.gradient} flex items-center justify-center text-lg shrink-0 shadow">
+                ${item.emoji}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate ${isActive ? 'text-cyan-200' : 'text-slate-200'}">
+                  ${escapeHtml(item.title)}
+                </p>
+                <p class="text-xs text-slate-400 truncate">${escapeHtml(item.artist)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-md bg-white/5 text-slate-400 border border-white/5">
+                ${item.source === 'synth' ? 'SYNTH' : item.source === 'local' ? 'LOCAL' : item.platformName}
+              </span>
+              ${isActive ? '<span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // --- 9. Visualizers: 8D Radar, Spectrum Analyzer, and Drifting Cloud Canvas ---
+    const radarCanvas = document.getElementById('radar8DCanvas');
+    const radarCtx = radarCanvas.getContext('2d');
+    const vizCanvas = document.getElementById('visualizerCanvas');
+    const vizCtx = vizCanvas.getContext('2d');
+    const cloudCanvas = document.getElementById('cloudCanvas');
+    const cloudCtx = cloudCanvas.getContext('2d');
+
+    // Drifting atmospheric cloud particles
+    const clouds = Array.from({ length: 18 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      radius: 90 + Math.random() * 180,
+      vx: 0.15 + Math.random() * 0.25,
+      alpha: 0.03 + Math.random() * 0.045,
+      hue: Math.random() > 0.5 ? 255 : 198
+    }));
+
+    function resizeCanvases() {
+      cloudCanvas.width = window.innerWidth;
+      cloudCanvas.height = window.innerHeight;
+
+      const rect = vizCanvas.parentElement.getBoundingClientRect();
+      vizCanvas.width = rect.width * window.devicePixelRatio;
+      vizCanvas.height = rect.height * window.devicePixelRatio;
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    let lastFrameTime = performance.now();
+
+    function renderLoop(now) {
+      const dt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      // A. Update 8D LFO Panning & Draw 360-Degree Orbit Radar
+      if (state.is8DEnabled && state.isPlaying) {
+        state.panPhase += dt * state.speed8D * Math.PI * 2;
+        const panValue = Math.sin(state.panPhase) * state.depth8D;
+        // Front/Back depth illusion via subtle low-pass cutoff modulation
+        const frontBack = Math.cos(state.panPhase);
+
+        if (pannerNode && audioCtx) {
+          pannerNode.pan.setValueAtTime(panValue, audioCtx.currentTime);
+        }
+        if (spatialLowpass && audioCtx) {
+          const cutoff = 12000 + frontBack * 6000;
+          spatialLowpass.frequency.setValueAtTime(cutoff, audioCtx.currentTime);
+        }
+      }
+
+      draw8DRadar();
+      drawSpectrumVisualizer();
+      drawCloudBackground();
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    function draw8DRadar() {
+      const w = radarCanvas.width;
+      const h = radarCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      radarCtx.clearRect(0, 0, w, h);
+
+      // Orbit rings
+      radarCtx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      radarCtx.lineWidth = 1;
+      radarCtx.beginPath();
+      radarCtx.arc(cx, cy, 28, 0, Math.PI * 2);
+      radarCtx.stroke();
+
+      radarCtx.beginPath();
+      radarCtx.arc(cx, cy, 15, 0, Math.PI * 2);
+      radarCtx.stroke();
+
+      // Listener head icon in center
+      radarCtx.fillStyle = '#94a3b8';
+      radarCtx.beginPath();
+      radarCtx.arc(cx, cy, 5, 0, Math.PI * 2);
+      radarCtx.fill();
+
+      // Orbiting Sound Source Orb
+      const angle = state.is8DEnabled ? state.panPhase - Math.PI / 2 : -Math.PI / 2;
+      const radius = 28 * (state.is8DEnabled ? state.depth8D : 0);
+      const orbX = cx + Math.cos(angle) * radius;
+      const orbY = cy + Math.sin(angle) * radius;
+
+      const grad = radarCtx.createRadialGradient(orbX, orbY, 1, orbX, orbY, 9);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.4, state.is8DEnabled ? '#38bdf8' : '#64748b');
+      grad.addColorStop(1, 'transparent');
+
+      radarCtx.fillStyle = grad;
+      radarCtx.beginPath();
+      radarCtx.arc(orbX, orbY, 9, 0, Math.PI * 2);
+      radarCtx.fill();
+    }
+
+    function drawSpectrumVisualizer() {
+      const w = vizCanvas.width;
+      const h = vizCanvas.height;
+      vizCtx.clearRect(0, 0, w, h);
+
+      const barCount = 48;
+      const gap = 3 * window.devicePixelRatio;
+      const barWidth = (w - gap * (barCount - 1)) / barCount;
+
+      let freqData = null;
+      if (analyserNode && state.isPlaying) {
+        freqData = new Uint8Array(analyserNode.frequencyBinCount);
+        analyserNode.getByteFrequencyData(freqData);
+      }
+
+      for (let i = 0; i < barCount; i++) {
+        let norm = 0.06;
+        if (freqData && state.isPlaying) {
+          const val = freqData[i] || 0;
+          norm = Math.max(0.06, val / 255);
+        } else {
+          // Gentle idle breathing wave
+          norm = 0.08 + Math.sin(performance.now() * 0.002 + i * 0.25) * 0.04;
+        }
+
+        const barHeight = norm * (h * 0.85);
+        const x = i * (barWidth + gap);
+        const y = (h - barHeight) / 2;
+
+        const grad = vizCtx.createLinearGradient(0, y, 0, y + barHeight);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.5, '#a855f7');
+        grad.addColorStop(1, '#ec4899');
+
+        vizCtx.fillStyle = grad;
+        vizCtx.beginPath();
+        vizCtx.roundRect(x, y, barWidth, barHeight, 4);
+        vizCtx.fill();
+      }
+    }
+
+    function drawCloudBackground() {
+      const w = cloudCanvas.width;
+      const h = cloudCanvas.height;
+      cloudCtx.clearRect(0, 0, w, h);
+
+      clouds.forEach(c => {
+        c.x += c.vx;
+        if (c.x - c.radius > w) c.x = -c.radius;
+
+        const grad = cloudCtx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.radius);
+        grad.addColorStop(0, `hsla(${c.hue}, 80%, 65%, ${c.alpha})`);
+        grad.addColorStop(1, 'transparent');
+
+        cloudCtx.fillStyle = grad;
+        cloudCtx.beginPath();
+        cloudCtx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
+        cloudCtx.fill();
+      });
+    }
+
+    // --- 10. Non-Blocking Toast Notification System ---
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'glass-panel px-4 py-3 rounded-2xl text-xs font-medium text-cyan-100 border border-cyan-400/35 shadow-xl transform translate-y-2 opacity-0 transition-all duration-300 pointer-events-auto';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Initialize UI on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPlaylist();
+      loadTrack(0, false);
+      requestAnimationFrame(renderLoop);
+    });
+  </script>
+</body>
+</html>
